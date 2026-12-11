@@ -1,7 +1,7 @@
 ---
 title: Limit Attester Slashing Size
 description: Caps the attesting indices of each attestation in an attester slashing so one forged signature cannot slash many validators
-author: Nico Flaig (@nflaig)
+author: Nico Flaig (@nflaig), Enrico Del Fante (@tbenr), Potuz (@potuz)
 discussions-to: <URL>
 status: Draft
 type: Informational
