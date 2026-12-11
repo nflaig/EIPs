@@ -93,9 +93,11 @@ Enforcement of this specification MUST be enabled by default. An implementation 
 
 ### Limit Value
 
-The limit has to be small enough that forging slashings does not scale, and large enough that genuine offenses can still be processed in time and proven with the attestations that nodes commonly hold. With one attester slashing per block, 512 validators can be slashed per slot, which is 3,686,400 per day. A validator stays slashable until its withdrawable epoch, which is at least `MIN_VALIDATOR_WITHDRAWABILITY_DELAY` (256 epochs, about 27 hours) after its exit epoch, and slashing `2**20` validators takes 2,048 slots, which is under 7 hours.
+The value is a trade-off between two risks. It has to be small enough that forging slashings does not scale, and large enough that genuine offenses can still be processed in time and proven with the attestations that nodes commonly hold.
 
-512 is also the size of a committee at `2**20` active validators, because the validators of an epoch are divided among `SLOTS_PER_EPOCH * MAX_COMMITTEES_PER_SLOT` (2,048) committees. Up to that size of the validator set, the attestations that nodes exchange over gossip, which are signed by a single validator or by members of a single committee, fit within the limit.
+A forged slashing affects at most 512 validators where it could affect 131,072 before, a reduction by a factor of 256. In the other direction, one attester slashing per block still allows 512 validators to be slashed per slot. A validator stays slashable until its withdrawable epoch, which is at least `MIN_VALIDATOR_WITHDRAWABILITY_DELAY` (256 epochs) after its exit epoch, and the 8,192 slots of that delay alone are enough to slash 4,194,304 validators.
+
+An attestation of a single validator always fits within the limit. An aggregate of a single committee fits as long as a committee has at most 512 members, which is the case for up to 1,048,576 active validators.
 
 None of the 573 attester slashings included in mainnet blocks up to slot 15,850,015 slashed more than two validators. The capacity of 512 validators per slashing is not needed for the offenses seen in practice. It exists for a coordinated attack by a large share of the stake.
 
@@ -103,7 +105,7 @@ None of the 573 attester slashings included in mainnet blocks up to slot 15,850,
 
 A limit of zero, which rejects every attester slashing, would remove the forgery risk completely. It would also suspend the penalty for every equivocation, including the accidental ones that make up the slashings seen so far, until node operators lift the rule. In addition, every ordinary slashing included by a proposer that does not enforce the rule would separate enforcing from non-enforcing nodes.
 
-A limit of one validator per slashing keeps the penalty for isolated offenses but makes a large attack impractical to punish in protocol. Slashing one third of `2**20` validators would take 349,526 slots, more than 48 days, compared to 683 slots, under 3 hours, with a limit of 512.
+A limit of one validator per slashing keeps the penalty for isolated offenses but makes a large attack impractical to punish in protocol. Only 8,192 validators could be slashed in the 256 epochs of the withdrawability delay, compared to 4,194,304 with a limit of 512.
 
 ### Limit on List Length
 
